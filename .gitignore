@@ -1,0 +1,25 @@
+# Android / Gradle / Android Studio
+*.iml
+.gradle/
+build/
+/app/build/
+/captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio가 자동 생성 (SDK 경로 등 로컬 전용)
+local.properties
+
+# IDE
+.idea/
+
+# Claude Code 로컬 전용 설정(권한 등) — 공유 안 함
+.claude/settings.local.json
+
+# macOS
+.DS_Store
+
+# 산출물
+*.apk
+*.aab
+*.keystore

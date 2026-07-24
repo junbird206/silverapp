@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 말풍선 — "말 편한 친구" 컨셉 (§2). -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,32 C41,32 31,40.5 31,51 C31,58.5 35.5,65 43,68 L41,79 L53,71 C53.3,71 53.7,71 54,71 C67,71 77,62.5 77,52 C77,41 67,32 54,32 Z" />
+</vector>

@@ -1,0 +1,7 @@
+<resources>
+    <!-- Compose 앱용 최소 XML 테마(액션바 없음). 실제 색/타이포는 Compose 테마에서 처리. -->
+    <style name="Theme.SilverApp" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

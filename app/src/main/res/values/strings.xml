@@ -1,0 +1,4 @@
+<resources>
+    <!-- 앱 이름은 잠정. 어르신에게 이 AI의 이름은 호칭 코드(예: "아범이")로 대체된다 (§7.1). -->
+    <string name="app_name">실버보이스</string>
+</resources>

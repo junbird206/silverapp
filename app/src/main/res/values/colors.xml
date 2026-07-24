@@ -1,0 +1,4 @@
+<resources>
+    <!-- 따뜻한 톤 (§13.2). 런처 아이콘 배경. -->
+    <color name="ic_launcher_background">#F4A259</color>
+</resources>
