@@ -23,3 +23,6 @@ local.properties
 *.apk
 *.aab
 *.keystore
+
+# 하네스 실행 결과 (계속 쌓이고 재생성 가능)
+tools/prompt-harness/runs/
