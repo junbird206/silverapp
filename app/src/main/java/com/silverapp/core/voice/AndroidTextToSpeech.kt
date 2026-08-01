@@ -23,13 +23,19 @@ import kotlin.coroutines.resume
  *
  * **실패해도 파이프라인을 멈추지 않는다.** 엔진이 없거나 한국어 데이터가 없으면
  * 로그를 남기고 조용히 건너뛴다 — 무한 대기로 대화 루프를 잠그는 쪽이 훨씬 나쁘다.
+ *
+ * 엔진은 [shutdown] 을 부르지 않는 한 앱 생명주기 동안 살아 있다. 의도된 것이다 —
+ * 항상 대기하는 음성 비서라 매번 바인딩을 새로 맺으면 첫 발화가 눈에 띄게 늦어진다.
  */
 class AndroidTextToSpeech(context: Context) : SpeechSynthesizer {
 
     private val ready = CompletableDeferred<Boolean>()
     private val pending = ConcurrentHashMap<String, CancellableContinuation<Unit>>()
     private val seq = AtomicLong(0)
-    private var configured = false
+
+    /** STT(2단계)가 붙으면 다른 스레드에서 speak() 가 들어올 수 있다. */
+    @Volatile private var configured = false
+    @Volatile private var unusable = false
 
     private val engine = TextToSpeech(context.applicationContext) { status ->
         val ok = status == TextToSpeech.SUCCESS
@@ -46,7 +52,7 @@ class AndroidTextToSpeech(context: Context) : SpeechSynthesizer {
 
         Log.d(TAG, "🔊 $text")
         val id = "silver-${seq.incrementAndGet()}"
-        val done = withTimeoutOrNull(SPEAK_TIMEOUT_MS) {
+        val done = withTimeoutOrNull(timeoutFor(text, options.speechRate)) {
             suspendCancellableCoroutine { cont ->
                 pending[id] = cont
                 cont.invokeOnCancellation {
@@ -67,17 +73,41 @@ class AndroidTextToSpeech(context: Context) : SpeechSynthesizer {
     }
 
     override fun stop() {
+        // engine.stop() 은 onDone 을 부르지 않는다. 직접 깨우지 않으면 타임아웃까지 매달린다.
         engine.stop()
         pending.keys.toList().forEach { pending.remove(it)?.resume(Unit) }
     }
 
+    /** 앱 종료 시에만. 평소에는 부르지 않는다 — 클래스 주석 참고. */
+    fun shutdown() {
+        stop()
+        engine.shutdown()
+    }
+
+    /**
+     * 발화 길이에 비례한 타임아웃.
+     *
+     * 고정값을 쓰면 긴 응답이 **말하는 도중 잘린다** — 어르신에겐 말이 뚝 끊긴 것으로 들리고
+     * 로그엔 경고만 남아 원인을 찾기 어렵다. 한국어 TTS 는 1.0 배속에서 대략 초당 7자.
+     */
+    private fun timeoutFor(text: String, rate: Float): Long {
+        val charsPerSec = BASE_CHARS_PER_SEC * rate.coerceAtLeast(0.1f)
+        val estimatedMs = (text.length / charsPerSec * 1000).toLong()
+        return (estimatedMs * 2 + SPEAK_TIMEOUT_FLOOR_MS).coerceAtMost(SPEAK_TIMEOUT_CEILING_MS)
+    }
+
     /** 초기화 대기 + 1회성 설정(리스너·언어). 실패하면 false. */
     private suspend fun ensureReady(options: TtsOptions): Boolean {
+        if (unusable) return false // 한 번 실패한 원인은 재시도해도 그대로다. 로그 도배 방지.
+
         val ok = withTimeoutOrNull(INIT_TIMEOUT_MS) { ready.await() } ?: run {
             Log.e(TAG, "엔진 초기화 타임아웃 (${INIT_TIMEOUT_MS}ms)")
             false
         }
-        if (!ok) return false
+        if (!ok) {
+            unusable = true
+            return false
+        }
 
         if (!configured) {
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
@@ -106,6 +136,7 @@ class AndroidTextToSpeech(context: Context) : SpeechSynthesizer {
                         "한국어 음성 데이터 없음 (result=$r). " +
                             "기기 설정 > 일반 > 접근성 > 음성으로 읽어주기 에서 한국어를 내려받아야 한다.",
                     )
+                    unusable = true
                     return false
                 }
                 else -> Log.i(TAG, "한국어 설정 완료 (result=$r)")
@@ -121,6 +152,10 @@ class AndroidTextToSpeech(context: Context) : SpeechSynthesizer {
     private companion object {
         const val TAG = "SilverTTS"
         const val INIT_TIMEOUT_MS = 5_000L
-        const val SPEAK_TIMEOUT_MS = 20_000L
+
+        /** 한국어 TTS 대략치(1.0 배속). 정밀할 필요 없다 — 타임아웃 여유를 잡는 용도. */
+        const val BASE_CHARS_PER_SEC = 7f
+        const val SPEAK_TIMEOUT_FLOOR_MS = 5_000L
+        const val SPEAK_TIMEOUT_CEILING_MS = 120_000L
     }
 }
