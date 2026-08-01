@@ -4,13 +4,13 @@ import android.content.Context
 import com.silverapp.core.llm.LlmClient
 import com.silverapp.core.llm.LlmConfig
 import com.silverapp.core.memory.ConversationMemory
+import com.silverapp.core.voice.AndroidTextToSpeech
 import com.silverapp.core.voice.DefaultVoicePipeline
 import com.silverapp.core.voice.SpeechRecognizer
 import com.silverapp.core.voice.SpeechSynthesizer
 import com.silverapp.core.voice.VoicePipeline
 import com.silverapp.data.FakeLlmClient
 import com.silverapp.data.FakeSpeechRecognizer
-import com.silverapp.data.FakeSpeechSynthesizer
 import com.silverapp.data.InMemoryConversationMemory
 import com.silverapp.domain.persona.AddressCode
 import com.silverapp.domain.persona.Persona
@@ -33,7 +33,8 @@ object ServiceLocator {
 
     val llmClient: LlmClient by lazy { FakeLlmClient() }
     val speechRecognizer: SpeechRecognizer by lazy { FakeSpeechRecognizer() }
-    val speechSynthesizer: SpeechSynthesizer by lazy { FakeSpeechSynthesizer() }
+    // 1단계 완료: 실제 안드로이드 내장 TTS. (STT·LLM 은 아직 Fake)
+    val speechSynthesizer: SpeechSynthesizer by lazy { AndroidTextToSpeech(appContext) }
     val conversationMemory: ConversationMemory by lazy { InMemoryConversationMemory() }
 
     // TODO(스펙 v1.0 §9): 세팅은 개발자 수동. 지금은 기본값(아들).

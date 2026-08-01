@@ -5,6 +5,19 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!--
+      Android 11+ 패키지 가시성. 이 선언이 없으면 TTS/STT 엔진 패키지가 보이지 않아
+      바인딩이 조용히 실패한다 (예외도 안 난다). minSdk 26 이지만 S22 는 Android 16.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <application
         android:name=".SilverApplication"
         android:allowBackup="true"
