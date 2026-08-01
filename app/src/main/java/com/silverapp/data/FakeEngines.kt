@@ -8,10 +8,6 @@ import com.silverapp.core.llm.LlmResponse
 import com.silverapp.core.memory.ConversationMemory
 import com.silverapp.core.memory.ConversationTurn
 import com.silverapp.core.memory.LongTermMemory
-import com.silverapp.core.safety.ClassifierSource
-import com.silverapp.core.safety.RiskAssessment
-import com.silverapp.core.safety.RiskClassifier
-import com.silverapp.core.safety.RiskLevel
 import com.silverapp.core.voice.SpeechRecognizer
 import com.silverapp.core.voice.SpeechSynthesizer
 import com.silverapp.core.voice.SttConfig
@@ -61,14 +57,5 @@ class InMemoryConversationMemory : ConversationMemory {
     private val turns = mutableListOf<ConversationTurn>()
     override suspend fun loadLongTerm(): LongTermMemory = LongTermMemory()
     override suspend fun appendTurn(turn: ConversationTurn) { turns += turn }
-    override suspend fun summarizeAndPersist() { /* TODO(§13.4) */ }
-}
-
-/**
- * [2] LLM 위험 레이어 자리표시자 — 현재는 위험도를 올리지 않는다(항상 L0).
- * TODO(§13.5): LLM에게 간접 표현·맥락을 판단시켜 위험도를 '올리기만' 하게 한다.
- */
-class StubLlmRiskClassifier(private val llm: LlmClient) : RiskClassifier {
-    override suspend fun classify(utterance: String): RiskAssessment =
-        RiskAssessment(RiskLevel.L0_ABSORB, source = ClassifierSource.LLM)
+    override suspend fun summarizeAndPersist() { /* TODO(스펙 v1.0 §5): Room 으로 교체 */ }
 }

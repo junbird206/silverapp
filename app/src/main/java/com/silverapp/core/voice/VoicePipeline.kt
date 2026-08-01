@@ -1,10 +1,11 @@
 package com.silverapp.core.voice
 
-import com.silverapp.core.safety.RiskAssessment
 import kotlinx.coroutines.flow.StateFlow
 
 /**
- * STT → (안전 판단) → LLM → TTS 오케스트레이션 (기획서 §13.2).
+ * STT → LLM → TTS 오케스트레이션 (스펙 v1.0 §3).
+ *
+ * 위험도 분류·응급 증폭은 축 2 와 함께 보류다(v1.0 §2). 설계는 기획서 v0.4 에 보존돼 있다.
  *
  * 인터페이스 원칙 반영:
  *  - 앱이 먼저 말을 건다 (§4.2). 진입 시 UI가 아니라 음성 인사.
@@ -30,9 +31,6 @@ sealed interface PipelineState {
     data class Thinking(val filler: String) : PipelineState
 
     data class Speaking(val text: String) : PipelineState
-
-    /** L2 증폭 (§6.6) — 자녀에게 즉시 알림. */
-    data class Amplified(val assessment: RiskAssessment) : PipelineState
 }
 
 /**

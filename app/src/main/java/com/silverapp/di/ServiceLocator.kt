@@ -4,9 +4,6 @@ import android.content.Context
 import com.silverapp.core.llm.LlmClient
 import com.silverapp.core.llm.LlmConfig
 import com.silverapp.core.memory.ConversationMemory
-import com.silverapp.core.safety.MergingRiskClassifier
-import com.silverapp.core.safety.RiskClassifier
-import com.silverapp.core.safety.RuleBasedRiskClassifier
 import com.silverapp.core.voice.DefaultVoicePipeline
 import com.silverapp.core.voice.SpeechRecognizer
 import com.silverapp.core.voice.SpeechSynthesizer
@@ -15,7 +12,6 @@ import com.silverapp.data.FakeLlmClient
 import com.silverapp.data.FakeSpeechRecognizer
 import com.silverapp.data.FakeSpeechSynthesizer
 import com.silverapp.data.InMemoryConversationMemory
-import com.silverapp.data.StubLlmRiskClassifier
 import com.silverapp.domain.persona.AddressCode
 import com.silverapp.domain.persona.Persona
 import kotlinx.coroutines.CoroutineScope
@@ -40,14 +36,7 @@ object ServiceLocator {
     val speechSynthesizer: SpeechSynthesizer by lazy { FakeSpeechSynthesizer() }
     val conversationMemory: ConversationMemory by lazy { InMemoryConversationMemory() }
 
-    val riskClassifier: RiskClassifier by lazy {
-        MergingRiskClassifier(
-            ruleLayer = RuleBasedRiskClassifier(),
-            llmLayer = StubLlmRiskClassifier(llmClient),
-        )
-    }
-
-    // TODO(§12.3): 온보딩에서 자녀가 선택. 지금은 기본값(아들).
+    // TODO(스펙 v1.0 §9): 세팅은 개발자 수동. 지금은 기본값(아들).
     val persona: Persona get() = Persona(AddressCode.ABEOM)
 
     fun newVoicePipeline(scope: CoroutineScope): VoicePipeline =
@@ -57,7 +46,6 @@ object ServiceLocator {
             stt = speechRecognizer,
             tts = speechSynthesizer,
             llm = llmClient,
-            classifier = riskClassifier,
             memory = conversationMemory,
             llmConfig = llmConfig,
         )

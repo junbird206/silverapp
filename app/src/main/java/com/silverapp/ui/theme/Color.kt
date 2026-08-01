@@ -8,5 +8,5 @@ val WarmOrangeDark = Color(0xFFB86B2E)
 val SoftCream = Color(0xFFFFF6EC)
 val DeepBrown = Color(0xFF3E2C23)
 
-/** L2 위급 강조색 (④ 위급 카드). */
+/** 오류 강조색 (Material error). */
 val Amplify = Color(0xFFD64545)

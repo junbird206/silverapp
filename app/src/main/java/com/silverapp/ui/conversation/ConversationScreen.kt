@@ -17,7 +17,6 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.silverapp.core.voice.PipelineState
-import com.silverapp.ui.theme.Amplify
 import com.silverapp.ui.theme.SilverAppTheme
 
 /**
@@ -46,7 +45,7 @@ private fun ConversationContent(state: PipelineState) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
-                color = if (state is PipelineState.Amplified) Amplify else MaterialTheme.colorScheme.onBackground,
+                color = MaterialTheme.colorScheme.onBackground,
                 textAlign = TextAlign.Center,
             )
             if (body.isNotEmpty()) {
@@ -68,7 +67,6 @@ private fun PipelineState.toDisplay(): Pair<String, String> = when (this) {
     is PipelineState.Listening -> "듣고 있어요" to "편하게 말씀하세요"
     is PipelineState.Thinking -> "…" to filler
     is PipelineState.Speaking -> "🗣" to text
-    is PipelineState.Amplified -> "⚠️ 도움을 요청할게요" to "위급 상황으로 보여요. 아드님께 알릴게요."
 }
 
 @Preview(showBackground = true)
